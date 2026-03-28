@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookVault — Library Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+ 
+<!-- LANDING -->
+<div id="landing">
+  <div class="landing-eyebrow">// system ready</div>
+  <div class="landing-logo">BookVault</div>
+  <div class="landing-tagline">Library Management System</div>
+  <div class="landing-sub">Navigate the Archive. Command the Collection.</div>
+  <div class="landing-ornament"></div>
+  <div class="landing-btns">
+    <button class="btn btn-secondary" onclick="openAuth('signup')">Sign Up</button>
+    <button class="btn btn-primary" onclick="openAuth('login')">Login</button>
+  </div>
+</div>
+ 
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">⬡ BookVault</div>
+    <div class="topbar-nav">
+      <button class="nav-btn active">📚 Books</button>
+      <button class="nav-btn" onclick="showTab('add')">＋ Add Book</button>
+      <button class="nav-btn danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+ 
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Total Books</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-available">0</div><div class="stat-label">Available</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-borrowed">0</div><div class="stat-label">Borrowed</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-overdue">0</div><div class="stat-label">Overdue</div></div>
+  </div>
+ 
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="icon">⌕</span>
+      <input type="text" id="search-input" placeholder="Search by title, author, genre..." oninput="renderBooks()">
+    </div>
+    <div class="filter-btns">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('available',this)">Available</button>
+      <button class="filter-btn" onclick="setFilter('borrowed',this)">Borrowed</button>
+      <button class="filter-btn" onclick="setFilter('overdue',this)">Overdue</button>
+    </div>
+  </div>
+ 
+  <div class="main-layout">
+    <div class="book-list-pane" id="book-list">
+      <div style="text-align:center;padding:2rem;color:var(--text-dim);font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.1em;">Initializing collection...</div>
+    </div>
+ 
+    <div class="right-panel">
+      <div class="panel-tabs">
+        <button class="panel-tab active" id="tab-detail" onclick="showTab('detail')">Detail</button>
+        <button class="panel-tab" id="tab-add" onclick="showTab('add')">Add</button>
+        <button class="panel-tab" id="tab-chat" onclick="showTab('chat')">🤖 AI</button>
+      </div>
+ 
+      <!-- DETAIL -->
+      <div class="detail-panel" id="panel-detail">
+        <div class="detail-placeholder">
+          <div class="icon">📖</div>
+          <p>Select a title from the archive<br>to view its data stream</p>
+        </div>
+      </div>
+ 
+      <!-- ADD -->
+      <div class="add-panel" id="panel-add">
+        <div class="section-title" style="margin-bottom:1rem;">// Add New Book</div>
+        <div class="form-group"><label class="form-label">Title *</label><input class="form-input" id="f-title" type="text" placeholder="Book title"></div>
+        <div class="form-group"><label class="form-label">Author *</label><input class="form-input" id="f-author" type="text" placeholder="Author name"></div>
+        <div class="form-group">
+          <label class="form-label">Genre</label>
+          <div class="genre-grid">
+            <div class="genre-chip" onclick="selectGenre(this)">Fiction</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Science</div>
+            <div class="genre-chip" onclick="selectGenre(this)">History</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Technology</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Fantasy</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Biography</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Philosophy</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Mystery</div>
+            <div class="genre-chip" onclick="selectGenre(this)">Romance</div>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Year Published</label><input class="form-input" id="f-year" type="text" placeholder="e.g. 2024"></div>
+        <div class="form-group"><label class="form-label">ISBN</label><input class="form-input" id="f-isbn" type="text" placeholder="ISBN number"></div>
+        <div class="form-group"><label class="form-label">Total Copies</label><input class="form-input" id="f-copies" type="number" min="1" value="1"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="f-desc" placeholder="Brief description..."></textarea></div>
+        <button class="form-submit" onclick="addBook()">// Add to Archive</button>
+      </div>
+ 
+      <!-- CHAT -->
+      <div class="chat-panel" id="panel-chat">
+        <div class="chat-header">
+          <div class="chat-avatar">🤖</div>
+          <div style="flex:1">
+            <div class="chat-title">VAULT_AI</div>
+            <div class="chat-status"><span class="status-dot"></span>trained &amp; ready</div>
+          </div>
+          <button onclick="clearChatHistory()" style="background:none;border:1px solid var(--border-dim);color:var(--text-dim);font-family:var(--font-mono);font-size:0.62rem;padding:0.25rem 0.6rem;border-radius:2px;cursor:pointer;letter-spacing:0.08em;" title="Clear conversation">⟳ Clear</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg ai">
+            <div class="msg-bubble">⬡ <strong>VAULT_AI</strong><br><br>I'm trained on all <strong>46 books</strong> in this library.<br><br>Ask me about any book, check availability, find overdue items, or get recommendations. Type <strong>help</strong> to see all commands!</div>
+            <div class="msg-time">just now</div>
+          </div>
+        </div>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="quickAsk('recommend me a book')">📖 Recommend</button>
+          <button class="quick-btn" onclick="quickAsk('which books are available')">✅ Available</button>
+          <button class="quick-btn" onclick="quickAsk('show borrowed books')">📤 Borrowed</button>
+          <button class="quick-btn" onclick="quickAsk('any overdue books')">⚠️ Overdue</button>
+          <button class="quick-btn" onclick="quickAsk('library statistics')">📊 Stats</button>
+          <button class="quick-btn" onclick="quickAsk('help')">❓ Help</button>
+        </div>
+        <div class="chat-input-wrap">
+          <input class="chat-input" id="chat-input" type="text" placeholder="Query the assistant..." onkeydown="if(event.key==='Enter')sendChat()">
+          <button class="chat-send" onclick="sendChat()">↑</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal auth-modal">
+    <button class="auth-close" onclick="closeModal('auth-modal')">✕</button>
+    <div class="modal-title" style="margin-bottom:1.5rem;">BookVault</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="at-signup" onclick="switchAuthTab('signup')">Sign Up</button>
+      <button class="auth-tab" id="at-login" onclick="switchAuthTab('login')">Login</button>
+    </div>
+    <div class="auth-form active" id="af-signup">
+      <input class="auth-input" id="reg-name" type="text" placeholder="Full Name">
+      <input class="auth-input" id="reg-email" type="email" placeholder="Email">
+      <input class="auth-input" id="reg-pass" type="password" placeholder="Password">
+      <button class="auth-submit" onclick="doSignup()">Create Account</button>
+    </div>
+    <div class="auth-form" id="af-login">
+      <input class="auth-input" id="login-email" type="email" placeholder="Email">
+      <input class="auth-input" id="login-pass" type="password" placeholder="Password">
+      <button class="auth-submit" onclick="doLogin()">Access the Vault</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- BORROW MODAL -->
+<div class="modal-overlay" id="borrow-modal">
+  <div class="modal">
+    <div class="modal-icon">📚</div>
+    <div class="modal-title">Borrow Book</div>
+    <div class="modal-body" id="borrow-modal-body">Fill in the borrower details below.</div>
+    <div class="borrow-form">
+      <label class="form-label">Borrower Name *</label>
+      <input class="form-input" id="borrow-name" type="text" placeholder="Full name of borrower">
+      <label class="form-label" style="margin-top:0.5rem;">Due Date *</label>
+      <input class="form-input" id="borrow-due" type="date">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('borrow-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmBorrow()">Confirm</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast-container" id="toasts"></div>
+ 
+<script src="script.js"></script>
+</body>
+</html>
